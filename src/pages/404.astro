@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+<Base
+  title="404 Route Not Registered"
+  description="Requested path does not exist in the xNotArka portfolio relay table."
+  hideFooter={true}
+  noindex={true}
+>
+  <section class="section not-found">
+    <div class="not-found__grid">
+      <div class="not-found__main">
+        <p class="mono-meta state-code">HTTP 404 · STATE: UNRESOLVED</p>
+        <h1 class="not-found__title" data-i18n="notFoundTitle">
+          Handshake Timeout
+        </h1>
+        <p class="not-found__text" data-i18n="notFoundText">
+          This route is not registered in the xNotArka relay table.
+        </p>
+        <a href="/" class="btn btn-primary" data-fill data-magnetic="0.25">
+          <span class="btn__fill" aria-hidden="true"></span>
+          <span data-i18n="notFoundCta">Return to index</span>
+        </a>
+      </div>
+
+      <aside class="not-found__table" aria-label="Registered application routes">
+        <div class="not-found__head">
+          <span class="specimen-status">
+            <span class="state-led" aria-hidden="true"></span>
+            <span class="mono-meta">RELAY ROUTE REGISTRY</span>
+          </span>
+          <span class="mono-meta">ACTIVE</span>
+        </div>
+        <ul class="not-found__routes">
+          <li>
+            <a href="/" class="not-found__route">
+              <span class="mono-meta">/</span>
+              <span>Portfolio Index &amp; Works</span>
+              <span class="not-found__arrow mono-meta" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a href="/#studio" class="not-found__route">
+              <span class="mono-meta">/#studio</span>
+              <span>Photography &amp; Video Studio</span>
+              <span class="not-found__arrow mono-meta" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a href="/work/leaves-guardian/" class="not-found__route">
+              <span class="mono-meta">/work/leaves-guardian/</span>
+              <span>Leaves-Guardian ESM Runtime</span>
+              <span class="not-found__arrow mono-meta" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a href="/work/leaves-guardian-docs/" class="not-found__route">
+              <span class="mono-meta">/work/leaves-guardian-docs/</span>
+              <span>Leaves-Guardian Bilingual Docs</span>
+              <span class="not-found__arrow mono-meta" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a href="/about/" class="not-found__route">
+              <span class="mono-meta">/about/</span>
+              <span>Profile &amp; Mascot</span>
+              <span class="not-found__arrow mono-meta" aria-hidden="true">→</span>
+            </a>
+          </li>
+        </ul>
+      </aside>
+    </div>
+
+    <footer class="not-found__mini-foot mono-meta">
+      <span>© 2026 {site.realName} ({site.handle}) · <span data-i18n="telemetryLocationFull">{site.location}</span></span>
+      <a href="https://github.com/xNotArka" target="_blank" rel="noopener noreferrer" class="underline-link">github.com/xNotArka →</a>
+    </footer>
+  </section>
+</Base>

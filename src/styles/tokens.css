@@ -1,0 +1,85 @@
+/* Self-hosted WOFF2 font faces */
+@font-face {
+  font-family: 'Zodiak';
+  src: url('/fonts/zodiak-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Zodiak';
+  src: url('/fonts/zodiak-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('/fonts/switzer-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('/fonts/switzer-500-normal.woff2') format('woff2');
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-400-normal.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Palette: Deep Botanical Obsidian + xNotArka Pine & Emerald Signal */
+  --c-bg: #090C0B;
+  --c-surface: #101614;
+  --c-surface-2: #17201C;
+  --c-fg: #EFF3F0;
+  --c-muted: #C2CCC6;
+  --c-line: rgba(239, 243, 240, 0.12);
+  --c-line-strong: rgba(239, 243, 240, 0.24);
+  --c-accent: #3FB950;
+  --c-accent-ink: #64E37E;
+  --c-pine: #14533D;
+  --c-curtain: #0E1512;
+  --c-danger: #F87171;
+
+  /* Typography */
+  --f-display: 'Zodiak', Georgia, serif;
+  --f-body: 'Switzer', system-ui, -apple-system, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid scale (390px -> 1440px+) */
+  --t-mega: clamp(3.35rem, 1.35rem + 9.2vw, 10.5rem);
+  --t-xl: clamp(2.25rem, 1.35rem + 4.1vw, 5.25rem);
+  --t-l: clamp(1.5rem, 1.15rem + 1.5vw, 2.5rem);
+  --t-m: clamp(1.125rem, 1.02rem + 0.5vw, 1.5rem);
+  --t-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --t-s: 0.875rem;
+  --t-xs: 0.75rem;
+
+  /* 4px-aligned fluid rhythm */
+  --u: clamp(0.5rem, 0.35rem + 0.5vw, 1rem);
+  --gutter: clamp(1.25rem, 0.75rem + 2vw, 3rem);
+  --cols: 12;
+
+  /* Intentional hierarchy of radii */
+  --radius-sm: 4px;
+  --radius: 10px;
+  --radius-pill: 999px;
+
+  /* Layer stack */
+  --z-gl: 0;
+  --z-content: 1;
+  --z-header: 50;
+  --z-preview: 60;
+  --z-cursor: 80;
+  --z-curtain: 90;
+  --z-loader: 100;
+}

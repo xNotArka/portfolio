@@ -1,0 +1,13 @@
+---
+import { site } from '../data/site';
+---
+<div id="loader" role="status" aria-label="Loading portfolio">
+  <div class="loader__inner">
+    <div class="loader__brand" data-loader-out>
+      <span class="loader__state" data-loader-state>STATE: INIT</span>
+      <span class="loader__name">{site.handle}</span>
+    </div>
+    <span class="loader__count" data-loader-out data-loader-count>000%</span>
+  </div>
+  <div class="loader__bar" data-loader-bar></div>
+</div>

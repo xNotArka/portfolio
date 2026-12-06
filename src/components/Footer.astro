@@ -1,0 +1,100 @@
+---
+import { copy, site } from '../data/site';
+---
+<footer id="contact" class="site-footer" data-layer="content">
+  <div class="footer-grid">
+    <div class="footer-lead">
+      <p class="footer-lead__text" data-i18n="footerLead">
+        {copy.en.footerLead}
+      </p>
+      <div class="footer-actions">
+        <a
+          href={`mailto:${site.email}`}
+          class="btn btn-primary"
+          data-fill
+          data-magnetic="0.2"
+        >
+          <span class="btn__fill" aria-hidden="true"></span>
+          <span data-i18n="footerSendEmail">Email Rafa Dito</span>
+          <span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+        <button
+          type="button"
+          class="btn btn-outline"
+          data-fill
+          data-copy-value={site.email}
+        >
+          <span class="btn__fill" aria-hidden="true"></span>
+          <span data-i18n="footerCopyEmail">Copy email</span>
+        </button>
+        <a
+          href="https://github.com/xNotArka"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-outline"
+          data-fill
+        >
+          <span class="btn__fill" aria-hidden="true"></span>
+          <span data-i18n="footerOpenGithub">Open GitHub profile</span>
+          <span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+      <p class="footer-note" data-copy-status aria-live="polite">
+        <span data-i18n="footerDirectNote">Direct contact: {site.email}</span>
+      </p>
+    </div>
+
+    <div class="footer-columns">
+      <div class="footer-col">
+        <h2 class="footer-col__title" data-i18n="footerChannelsTitle">Channels</h2>
+        <ul class="footer-list">
+          {site.socials.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="footer-link underline-link"
+              >
+                <span>{s.label}</span>
+                <span class="mono-meta">{s.note}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h2 class="footer-col__title" data-i18n="footerTelemetryTitle">Telemetry</h2>
+        <dl class="footer-meta-list">
+          <div>
+            <dt data-i18n="footerOriginLabel">Origin</dt>
+            <dd data-i18n="telemetryLocationFull">{site.location}</dd>
+          </div>
+          <div>
+            <dt data-i18n="footerLocalTimeLabel">Local time</dt>
+            <dd class="tabular" data-kendal-clock>UTC+7</dd>
+          </div>
+          <div>
+            <dt data-i18n="footerStudioLabel">Studio</dt>
+            <dd>{site.org}</dd>
+          </div>
+          <div>
+            <dt data-i18n="footerEmailLabel">Email</dt>
+            <dd><a href={`mailto:${site.email}`} class="underline-link">{site.email}</a></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-wordmark-wrap" aria-hidden="true">
+    <span class="footer-wordmark">xNotArka</span>
+  </div>
+
+  <div class="footer-colophon">
+    <span>© 2026 {site.realName} ({site.handle}).</span>
+    <span>Colophon: Zodiak, Switzer, JetBrains Mono · Astro, GSAP, Lenis, OGL.</span>
+    <a href="#top" class="underline-link" data-no-transition data-i18n="footerBackTop">Back to top</a>
+  </div>
+</footer>

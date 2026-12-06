@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 88" fill="none" role="img" aria-label="Leaves-Guardian Docs Locale Sync Waveform">
+  <defs>
+    <pattern id="g" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M 22 0 L 0 0 0 22" stroke="#1E2A24" stroke-width="0.75"/>
+    </pattern>
+  </defs>
+  <rect width="880" height="88" rx="8" fill="#0A0F0D"/>
+  <rect width="880" height="88" rx="8" fill="url(#g)"/>
+  <text x="18" y="25" fill="#64E37E" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">VITEPRESS · EN / ID PARALLEL TREE</text>
+  <text x="862" y="25" text-anchor="end" fill="#C2CCC6" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">v0.4.0 · SVG ARCHITECTURE</text>
+  <line x1="18" y1="36" x2="862" y2="36" stroke="#1E2A24" stroke-width="1"/>
+  <path d="M 18 54 C 160 38, 280 74, 440 54 C 600 34, 720 74, 862 54" stroke="#3FB950" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 18 66 C 160 76, 280 42, 440 62 C 600 76, 720 42, 862 66" stroke="rgba(194,204,198,0.45)" stroke-width="1.25" stroke-dasharray="4 4"/>
+  <circle cx="440" cy="54" r="4" fill="#64E37E"/>
+  <circle cx="862" cy="54" r="3.5" fill="#3FB950"/>
+</svg>

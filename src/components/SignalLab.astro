@@ -1,0 +1,334 @@
+---
+import { Image } from 'astro:assets';
+import { copy } from '../data/site';
+import avatarImg from '../assets/xnotarka-avatar.png';
+---
+<section id="systems" class="section section-lab" aria-labelledby="lab-title">
+  <div class="lab-grid">
+    <div class="lab-controls">
+      <div class="lab-sticky">
+        <p class="section-eyebrow" data-i18n="labEyebrow">{copy.en.labEyebrow}</p>
+        <h2 id="lab-title" class="section-heading" data-split="lines" data-i18n="labHeading">
+          {copy.en.labHeading}
+        </h2>
+        <p class="lab-lead" data-i18n="labLead">
+          {copy.en.labLead}
+        </p>
+
+        <div class="lab-actions" role="group" aria-label="System simulation scenarios">
+          <button type="button" class="lab-btn" data-sim-btn="handshake" aria-pressed="false">
+            <span class="lab-btn__dot" aria-hidden="true"></span>
+            <span data-i18n="labBtnHandshake">01 · Simulate 401 Purge & Re-Pair</span>
+          </button>
+          <button type="button" class="lab-btn" data-sim-btn="backoff" aria-pressed="false">
+            <span class="lab-btn__dot" aria-hidden="true"></span>
+            <span data-i18n="labBtnBackoff">02 · Fire 503 Drop + Rate Burst</span>
+          </button>
+          <button type="button" class="lab-btn" data-sim-btn="memory" aria-pressed="false">
+            <span class="lab-btn__dot" aria-hidden="true"></span>
+            <span data-i18n="labBtnMemory">03 · Stress L1 RAM -> L2 Cold Disk</span>
+          </button>
+          <button type="button" class="lab-reset" data-sim-reset>
+            <span data-i18n="labReset">Reset relay</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab-stage" data-reveal="up">
+      <div class="relay-deck">
+        <div class="relay-deck__top">
+          <div class="relay-state-pill" data-sim-pill>
+            <span class="state-led" aria-hidden="true"></span>
+            <span class="mono-meta" data-sim-state-text>READY · OPEN == READY</span>
+          </div>
+          <div class="relay-operator">
+            <Image
+              src={avatarImg}
+              alt="Mascot operator status indicator"
+              width={64}
+              height={64}
+              loading="lazy"
+              class="relay-operator__img"
+            />
+            <div class="relay-operator__meta">
+              <span class="mono-meta relay-operator__label" data-i18n="labOperatorLabel">Mascot Operator</span>
+              <span class="mono-meta tabular relay-operator__state" data-sim-operator>OPERATOR: NOMINAL</span>
+            </div>
+          </div>
+          <span class="mono-meta tabular" data-sim-metric>Jitter: 0 ms · L1: 42 / 100</span>
+        </div>
+
+        <!-- Responsive Pipeline Topology (reflows cleanly 4-col desktop -> 2x2 mobile) -->
+        <div class="relay-diagram-wrap" role="region" aria-label="Leaves-Guardian subsystem pipeline">
+          <div class="relay-nodes">
+            <div class="relay-card is-lit" data-node="conn">
+              <div class="relay-card__head">
+                <span class="relay-card__title">Connection</span>
+                <span class="relay-card__flow" aria-hidden="true">→</span>
+              </div>
+              <span class="relay-card__sub mono-meta" data-node-sub="conn">STATE: READY</span>
+            </div>
+
+            <div class="relay-card" data-node="traffic">
+              <div class="relay-card__head">
+                <span class="relay-card__title">TrafficQueue</span>
+                <span class="relay-card__flow" aria-hidden="true">→</span>
+              </div>
+              <span class="relay-card__sub mono-meta" data-node-sub="traffic">PACED: 0 Q</span>
+            </div>
+
+            <div class="relay-card" data-node="store">
+              <div class="relay-card__head">
+                <span class="relay-card__title">MessageStore</span>
+                <span class="relay-card__flow" aria-hidden="true">→</span>
+              </div>
+              <span class="relay-card__sub mono-meta nowrap-token" data-node-sub="store">L1 42 / L2 180</span>
+            </div>
+
+            <div class="relay-card" data-node="term">
+              <div class="relay-card__head">
+                <span class="relay-card__title">Sanitizer</span>
+                <span class="relay-card__flow" aria-hidden="true">●</span>
+              </div>
+              <span class="relay-card__sub mono-meta" data-node-sub="term">PII: MASKED</span>
+            </div>
+          </div>
+
+          <p class="relay-caption mono-meta" data-sim-summary>
+            Socket handshake verified. Privacy scrubber active on 62812******89.
+          </p>
+        </div>
+
+        <div class="relay-log" aria-live="polite" data-sim-log>
+          <div class="relay-log__row">
+            <span class="mono-meta">[00:00.12]</span>
+            <span>ConnectionManager -> transition OPEN -> READY (8-char pairing verified)</span>
+          </div>
+          <div class="relay-log__row">
+            <span class="mono-meta">[00:00.38]</span>
+            <span>PresentationSanitizer -> masked 62812******89 before stdout sink</span>
+          </div>
+          <div class="relay-log__row">
+            <span class="mono-meta">[00:00.64]</span>
+            <span>MessageStore -> hybrid LRU active (42 hot RAM / 180 cold disk)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onPage } from '../engine';
+  import { getLang } from '../motion/i18n';
+  import { triggerSignalPulse } from '../motion/signal';
+  import type { Lang } from '../data/site';
+
+  type ScenarioLocalized = {
+    pill: string;
+    operator: string;
+    metric: string;
+    summary: string;
+    logs: [string, string][];
+  };
+
+  type ScenarioEntry = {
+    nodes: [string, string, boolean, boolean][];
+    en: ScenarioLocalized;
+    id: ScenarioLocalized;
+  };
+
+  onPage(() => {
+    const simButtons = document.querySelectorAll<HTMLButtonElement>('[data-sim-btn]');
+    if (!simButtons.length) return;
+    const resetBtn = document.querySelector<HTMLButtonElement>('[data-sim-reset]');
+    const stateText = document.querySelector<HTMLElement>('[data-sim-state-text]');
+    const operatorText = document.querySelector<HTMLElement>('[data-sim-operator]');
+    const metricEl = document.querySelector<HTMLElement>('[data-sim-metric]');
+    const summaryEl = document.querySelector<HTMLElement>('[data-sim-summary]');
+    const logEl = document.querySelector<HTMLElement>('[data-sim-log]');
+
+    let activeKey = 'default';
+
+    const setNode = (name: string, text: string, lit: boolean, warn = false) => {
+      const g = document.querySelector<HTMLElement>(`[data-node="${name}"]`);
+      const sub = document.querySelector<HTMLElement>(`[data-node-sub="${name}"]`);
+      if (g) {
+        g.classList.toggle('is-lit', lit);
+        g.classList.toggle('is-warn', warn);
+      }
+      if (sub) sub.textContent = text;
+    };
+
+    const scenarios: Record<string, ScenarioEntry> = {
+      handshake: {
+        nodes: [
+          ['conn', 'RE-PAIR: OK', true, false],
+          ['traffic', 'HELD -> FLUSH', true, false],
+          ['store', 'SESSION: CLEAN', true, false],
+          ['term', 'PII: MASKED', true, false],
+        ],
+        en: {
+          pill: '401 LOGGED_OUT -> PURGE -> READY',
+          operator: 'PURGING AUTH',
+          metric: 'Purge: 14 files · Pair: LEAVES01',
+          summary: '401 detected: stale auth purged safely, custom 8-char code issued, zero crash loop.',
+          logs: [
+            ['[00:01.04]', 'SessionRecovery -> caught Boom 401 loggedOut (companion unlinked)'],
+            ['[00:01.29]', 'SessionRecovery -> purged creds.json + signal keys without Windows lock error'],
+            ['[00:02.18]', 'LeavesClient -> issued custom pairing code LEAVES01 -> READY'],
+          ],
+        },
+        id: {
+          pill: '401 LOGGED_OUT -> PURGE -> SIAP',
+          operator: 'BERSIHKAN SESI',
+          metric: 'Purge: 14 file · Pairing: LEAVES01',
+          summary: '401 terdeteksi: sesi usang dibersihkan aman, kode pairing 8 karakter terbit tanpa loop crash.',
+          logs: [
+            ['[00:01.04]', 'SessionRecovery -> menangkap Boom 401 loggedOut (perangkat terputus)'],
+            ['[00:01.29]', 'SessionRecovery -> menghapus creds.json + signal keys aman dari lock Windows'],
+            ['[00:02.18]', 'LeavesClient -> menerbitkan kode pairing LEAVES01 -> READY'],
+          ],
+        },
+      },
+      backoff: {
+        nodes: [
+          ['conn', 'BACKOFF: 1.8s', false, true],
+          ['traffic', 'HIGH: 4 · LOW: 12', true, true],
+          ['store', 'L1 68 / L2 210', true, false],
+          ['term', 'RATE: THROTTLED', true, false],
+        ],
+        en: {
+          pill: '503 DROP -> BACKOFF + JITTER',
+          operator: 'BACKOFF WAIT',
+          metric: 'Delay: 1840 ms · Queue: HIGH first',
+          summary: '503 socket drop: exponential backoff + jitter prevents flood, HIGH tasks dispatch first.',
+          logs: [
+            ['[00:04.11]', 'ReconnectManager -> 503 stream drop, backoff attempt #2 = 1600ms + 240ms jitter'],
+            ['[00:04.55]', 'TrafficController -> holding LOW priority queue under hysteresis backpressure'],
+            ['[00:05.95]', 'ConnectionManager -> OPEN != READY verified -> draining HIGH priority queue'],
+          ],
+        },
+        id: {
+          pill: '503 PUTUS -> BACKOFF + JITTER',
+          operator: 'TUNGGU BACKOFF',
+          metric: 'Jeda: 1840 ms · Antrean: HIGH dulu',
+          summary: '503 socket terputus: backoff eksponensial + jitter menahan banjir trafik, prioritas HIGH jalan dulu.',
+          logs: [
+            ['[00:04.11]', 'ReconnectManager -> stream 503 putus, backoff ke-2 = 1600ms + 240ms jitter'],
+            ['[00:04.55]', 'TrafficController -> menahan antrean LOW di bawah kendali backpressure'],
+            ['[00:05.95]', 'ConnectionManager -> OPEN != READY terverifikasi -> menguras antrean HIGH'],
+          ],
+        },
+      },
+      memory: {
+        nodes: [
+          ['conn', 'STATE: READY', true, false],
+          ['traffic', 'PACED: OK', true, false],
+          ['store', 'EVICT -> L2 DISK', true, true],
+          ['term', 'MEM: 3.8 MB', true, false],
+        ],
+        en: {
+          pill: 'MEMORY_GUARD -> L2 COLD EVICT',
+          operator: 'SWEEPING HEAP',
+          metric: 'L1 RAM: 100 cap · L2 Disk: 940',
+          summary: 'Heap pressure threshold hit: LRU cache evicts cold payloads to async disk store.',
+          logs: [
+            ['[00:09.02]', 'MemoryGuard -> heap spike detected, triggering GroupCache & MessageStore sweep'],
+            ['[00:09.18]', 'MessageStore -> evicted 420 cold buffers to ./data/messages (L2 async disk)'],
+            ['[00:09.40]', 'E2EE Handshake -> getMessage() resolved cold key from L2 without OOM'],
+          ],
+        },
+        id: {
+          pill: 'MEMORY_GUARD -> EVIKSI DISK L2',
+          operator: 'BERSIHKAN HEAP',
+          metric: 'L1 RAM: batas 100 · Disk L2: 940',
+          summary: 'Ambang tekanan heap tercapai: cache LRU memindahkan payload dingin ke penyimpanan disk asinkron.',
+          logs: [
+            ['[00:09.02]', 'MemoryGuard -> lonjakan heap terdeteksi, memicu sapuan GroupCache & MessageStore'],
+            ['[00:09.18]', 'MessageStore -> memindahkan 420 buffer dingin ke ./data/messages (disk L2)'],
+            ['[00:09.40]', 'E2EE Handshake -> getMessage() mengambil key dingin dari L2 tanpa OOM'],
+          ],
+        },
+      },
+      default: {
+        nodes: [
+          ['conn', 'STATE: READY', true, false],
+          ['traffic', 'PACED: 0 Q', false, false],
+          ['store', 'L1 42 / L2 180', false, false],
+          ['term', 'PII: MASKED', false, false],
+        ],
+        en: {
+          pill: 'READY · OPEN == READY',
+          operator: 'OPERATOR: NOMINAL',
+          metric: 'Jitter: 0 ms · L1: 42 / 100',
+          summary: 'Socket handshake verified. Privacy scrubber active on 62812******89.',
+          logs: [
+            ['[00:00.12]', 'ConnectionManager -> transition OPEN -> READY (8-char pairing verified)'],
+            ['[00:00.38]', 'PresentationSanitizer -> masked 62812******89 before stdout sink'],
+            ['[00:00.64]', 'MessageStore -> hybrid LRU active (42 hot RAM / 180 cold disk)'],
+          ],
+        },
+        id: {
+          pill: 'SIAP · OPEN == READY',
+          operator: 'OPERATOR: NORMAL',
+          metric: 'Jitter: 0 ms · L1: 42 / 100',
+          summary: 'Handshake socket terverifikasi. Penyaring privasi aktif pada 62812******89.',
+          logs: [
+            ['[00:00.12]', 'ConnectionManager -> transisi OPEN -> READY (pairing 8 karakter terverifikasi)'],
+            ['[00:00.38]', 'PresentationSanitizer -> menyamarkan 62812******89 sebelum output stdout'],
+            ['[00:00.64]', 'MessageStore -> LRU hibrida aktif (42 RAM panas / 180 disk dingin)'],
+          ],
+        },
+      },
+    };
+
+    const renderScenario = (key: string, lang: Lang, pulse: boolean) => {
+      activeKey = key;
+      const entry = scenarios[key] || scenarios.default;
+      const s = entry[lang];
+      simButtons.forEach((b) => {
+        const active = b.dataset.simBtn === key;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (stateText) stateText.textContent = s.pill;
+      if (operatorText) operatorText.textContent = s.operator;
+      if (metricEl) metricEl.textContent = s.metric;
+      if (summaryEl) summaryEl.textContent = s.summary;
+      entry.nodes.forEach(([n, txt, lit, warn]) => setNode(n, txt, lit, warn));
+      if (logEl) {
+        logEl.innerHTML = s.logs
+          .map(
+            ([t, msg]) =>
+              `<div class="relay-log__row"><span class="mono-meta">${t}</span><span>${msg}</span></div>`
+          )
+          .join('');
+      }
+      if (pulse) triggerSignalPulse();
+    };
+
+    renderScenario('default', getLang(), false);
+
+    const onSimClick = (e: Event) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      renderScenario(btn.dataset.simBtn || 'handshake', getLang(), true);
+    };
+    const onReset = () => renderScenario('default', getLang(), true);
+    const onLangChange = (e: Event) => {
+      const custom = e as CustomEvent<{ lang?: Lang }>;
+      renderScenario(activeKey, custom.detail?.lang || getLang(), false);
+    };
+
+    simButtons.forEach((b) => b.addEventListener('click', onSimClick));
+    resetBtn?.addEventListener('click', onReset);
+    window.addEventListener('xnotarka:langchange', onLangChange);
+
+    return () => {
+      simButtons.forEach((b) => b.removeEventListener('click', onSimClick));
+      resetBtn?.removeEventListener('click', onReset);
+      window.removeEventListener('xnotarka:langchange', onLangChange);
+    };
+  });
+</script>

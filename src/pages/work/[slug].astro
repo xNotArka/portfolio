@@ -1,0 +1,161 @@
+---
+import Base from '../../layouts/Base.astro';
+import CaseDiagram from '../../components/CaseDiagram.astro';
+import SignalLab from '../../components/SignalLab.astro';
+import { projects, site } from '../../data/site';
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      nextProject: projects[(index + 1) % projects.length],
+    },
+  }));
+}
+
+const { project, nextProject } = Astro.props;
+const rawDesc = `${project.title}: ${project.summary.en}`;
+const description =
+  rawDesc.length <= 158 ? rawDesc : `${rawDesc.slice(0, 155).replace(/\s+\S*$/, '')}.`;
+const totalProjects = String(projects.length).padStart(2, '0');
+const caseUrl = `${site.url}/work/${project.slug}/`;
+const extraSchema = [
+  project.slug === 'leaves-guardian'
+    ? {
+        '@type': 'SoftwareSourceCode',
+        name: project.title,
+        description: project.summary.en,
+        url: caseUrl,
+        codeRepository: project.repoUrl,
+        programmingLanguage: 'JavaScript (ESM)',
+        runtimePlatform: 'Node.js',
+        version: project.version,
+        author: { '@id': `${site.url}/#person` },
+      }
+    : {
+        '@type': 'TechArticle',
+        headline: project.title,
+        description: project.summary.en,
+        url: caseUrl,
+        author: { '@id': `${site.url}/#person` },
+        inLanguage: ['en', 'id'],
+      },
+];
+---
+<Base title={project.title} description={description} extraSchema={extraSchema}>
+  <article class="section case-study">
+    <div class="case-top">
+      <a href="/#work" class="case-back underline-link mono-meta">
+        <span aria-hidden="true">←</span>
+        <span data-i18n="caseBack">All works</span>
+      </a>
+      <span class="mono-meta tabular">{project.index} / {totalProjects}</span>
+    </div>
+
+    <header class="case-header">
+      <div class="case-title-block">
+        <h1 class="case-title">{project.title}</h1>
+        <p class="case-summary" data-i18n={`proj.${project.slug}.summary`}>
+          {project.summary.en}
+        </p>
+      </div>
+
+      <dl class="case-meta">
+        <div>
+          <dt data-i18n="caseMetaDiscipline">Discipline</dt>
+          <dd data-i18n={`proj.${project.slug}.discipline`}>{project.discipline.en}</dd>
+        </div>
+        <div>
+          <dt data-i18n="caseMetaRelease">Release</dt>
+          <dd class="mono-meta">{project.version || project.year}</dd>
+        </div>
+        <div>
+          <dt data-i18n="caseMetaYear">Year</dt>
+          <dd class="mono-meta tabular">{project.year}</dd>
+        </div>
+        <div>
+          <dt data-i18n="caseMetaStack">Stack</dt>
+          <dd class="case-stack mono-meta">
+            {project.stack.map((item) => (
+              <span class="stack-token">{item}</span>
+            ))}
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="case-actions">
+      {project.repoUrl && (
+        <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-fill>
+          <span class="btn__fill" aria-hidden="true"></span>
+          <span data-i18n="caseRepoBtn">Open repository</span>
+          <span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+      )}
+      {project.liveUrl && (
+        <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-fill>
+          <span class="btn__fill" aria-hidden="true"></span>
+          <span data-i18n="caseDocsBtn">Open live docs</span>
+          <span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+      )}
+      {project.mirrorUrl && (
+        <a href={project.mirrorUrl} target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-fill>
+          <span class="btn__fill" aria-hidden="true"></span>
+          <span data-i18n="caseMirrorBtn">Open Vercel mirror</span>
+          <span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
+
+    <CaseDiagram project={project} />
+
+    <div class="case-narrative">
+      <section class="case-block" data-reveal="up">
+        <h2 class="case-block__heading" data-i18n="caseContext">Context</h2>
+        <p class="case-block__text" data-i18n={`proj.${project.slug}.context`}>{project.body.context.en}</p>
+      </section>
+
+      <section class="case-block" data-reveal="up">
+        <h2 class="case-block__heading" data-i18n="caseIdea">Architecture Decision</h2>
+        <p class="case-block__text" data-i18n={`proj.${project.slug}.idea`}>{project.body.idea.en}</p>
+      </section>
+
+      <section class="case-craft" data-reveal="up">
+        <h2 class="case-block__heading" data-i18n="caseCraft">Subsystem Craft</h2>
+        <div class="craft-list">
+          {project.body.craft.map((item, idx) => (
+            <article class="craft-row">
+              <div class="craft-row__head">
+                <span class="mono-meta tabular">0{idx + 1}</span>
+                <h3 class="craft-row__title" data-i18n={`proj.${project.slug}.craft.${idx}.title`}>
+                  {item.title.en}
+                </h3>
+              </div>
+              <p class="craft-row__detail" data-i18n={`proj.${project.slug}.craft.${idx}.detail`}>
+                {item.detail.en}
+              </p>
+              <span class="craft-row__module mono-meta">{item.module}</span>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="case-block" data-reveal="up">
+        <h2 class="case-block__heading" data-i18n="caseOutcome">Outcome</h2>
+        <p class="case-block__text" data-i18n={`proj.${project.slug}.outcome`}>{project.body.outcome.en}</p>
+      </section>
+    </div>
+
+    {project.slug === 'leaves-guardian' && <SignalLab />}
+
+    <nav class="case-next" aria-label="Next case study" data-reveal="up">
+      <span class="mono-meta" data-i18n="caseNext">Next system</span>
+      <a href={`/work/${nextProject.slug}/`} class="case-next__link">
+        <span class="case-next__title">{nextProject.title}</span>
+        <span class="case-next__arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
+  </article>
+</Base>

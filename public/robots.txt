@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://xnotarka.web.id/sitemap-index.xml

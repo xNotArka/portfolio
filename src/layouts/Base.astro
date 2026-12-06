@@ -1,0 +1,172 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { site } from '../data/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/base.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  hideFooter?: boolean;
+  noindex?: boolean;
+  extraSchema?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = site.description.en,
+  image = '/og.png',
+  hideFooter = false,
+  noindex = false,
+  extraSchema = [],
+} = Astro.props;
+
+const fullTitle = title
+  ? `${title} | ${site.handle}`
+  : `${site.handle} | ${site.realName} - ${site.role.en}`;
+const origin = Astro.site ?? new URL(site.url);
+const canonical = new URL(Astro.url.pathname, origin).href;
+const ogImage = new URL(image, origin).href;
+const gscVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'Person',
+    '@id': `${site.url}/#person`,
+    name: site.realName,
+    alternateName: [site.handle, `@${site.handle}`],
+    jobTitle: site.role.en,
+    url: site.url,
+    image: ogImage,
+    email: `mailto:${site.email}`,
+    worksFor: {
+      '@type': 'Organization',
+      name: site.org,
+    },
+    knowsAbout: [
+      'Full-Stack Web Development',
+      'Real-Time Automation Systems',
+      'Photography',
+      'Color Grading',
+      'Videography',
+      'Video Editing',
+    ],
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Kendal',
+      addressRegion: 'Central Java',
+      addressCountry: 'ID',
+    },
+    sameAs: site.socials.map((s) => s.href),
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${site.url}/#website`,
+    url: site.url,
+    name: `${site.handle} | ${site.realName}`,
+    description: site.description.en,
+    publisher: { '@id': `${site.url}/#person` },
+    inLanguage: ['en', 'id'],
+  },
+  ...extraSchema,
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': graph,
+};
+---
+<!doctype html>
+<html lang="en" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.realName} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex, nofollow" />
+      ) : (
+        <>
+          <meta
+            name="robots"
+            content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+          />
+          <link rel="canonical" href={canonical} />
+        </>
+      )
+    }
+    <meta name="theme-color" content="#090C0B" />
+    {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`${site.handle} | ${site.org}`} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="id_ID" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    {
+      image === '/og.png' && (
+        <>
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+        </>
+      )
+    }
+    <meta property="og:image:alt" content={`${site.realName} (${site.handle}) portfolio preview`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <link rel="preload" href="/fonts/zodiak-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+    <script is:inline>
+      document.documentElement.classList.add('js', 'is-loaded');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion');
+      }
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <div id="gl" transition:persist="gl" aria-hidden="true"></div>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true">
+      <div class="curtain__panel">
+        <div class="curtain__frame">
+          <svg class="curtain__reticle" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="20" stroke="rgba(100,227,126,0.28)" stroke-width="1" stroke-dasharray="3 3" />
+            <circle cx="24" cy="24" r="11" stroke="#3FB950" stroke-width="1.25" />
+            <circle cx="24" cy="24" r="2.5" fill="#64E37E" />
+          </svg>
+          <span class="curtain__tag mono-meta" data-curtain-tag>● HANDSHAKE · SYNCING ROUTE MATRIX</span>
+        </div>
+      </div>
+    </div>
+    <div id="cursor" transition:persist="cursor" aria-hidden="true">
+      <span data-cursor-label></span>
+    </div>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {!hideFooter && <Footer />}
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      import { syncSavedLang } from '../motion/i18n';
+      start(setupMotion, syncSavedLang);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,153 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { copy, site } from '../data/site';
+import avatarImg from '../assets/xnotarka-avatar.png';
+import bannerImg from '../assets/hero-banner.webp';
+
+const profileSchema = [
+  {
+    '@type': 'ProfilePage',
+    '@id': `${site.url}/about/#profile`,
+    url: `${site.url}/about/`,
+    name: `About ${site.realName} (${site.handle})`,
+    mainEntity: { '@id': `${site.url}/#person` },
+  },
+];
+---
+<Base
+  title="About"
+  description="Background, photography & editing gear, mascot identity, and verified channels for Rafa Dito Saksono (@xNotArka) at Xoira Labs."
+  extraSchema={profileSchema}
+>
+  <article class="section about-page">
+    <div class="about-hero">
+      <div class="about-hero__text">
+        <p class="section-eyebrow" data-i18n="aboutEyebrow">Profile, Gear &amp; Mascot</p>
+        <h1 class="about-title" data-i18n="aboutHeading">
+          Developer and visual creator across code, lens, and timeline.
+        </h1>
+      </div>
+
+      <figure class="about-crest about-portrait" aria-label="xNotArka mascot portrait with Kendal UTC+7 telemetry">
+        <div class="about-portrait__media">
+          <Image
+            src={avatarImg}
+            alt="xNotArka chibi mascot portrait wearing glasses with emerald eyes"
+            width={640}
+            height={640}
+            loading="eager"
+            class="about-portrait__img"
+          />
+          <div class="about-portrait__hud mono-meta" aria-hidden="true">
+            <span class="specimen-status">
+              <span class="state-led"></span>
+              <span>ONLINE</span>
+            </span>
+            <span>06°55'S · 110°12'E</span>
+          </div>
+        </div>
+        <figcaption class="mono-meta about-crest__cap" data-i18n="aboutPortraitCap">
+          Mascot Operator · 06°55'S 110°12'E · UTC+7
+        </figcaption>
+      </figure>
+    </div>
+
+    <section class="about-banner" data-reveal="up" aria-labelledby="about-banner-title">
+      <Image
+        src={bannerImg}
+        alt="xNotArka mascot looking across nocturnal botanical mountain silhouettes"
+        width={1376}
+        height={768}
+        loading="lazy"
+        class="about-banner__img"
+      />
+      <div class="about-banner__scrim" aria-hidden="true"></div>
+      <div class="about-banner__overlay">
+        <span class="section-eyebrow" data-i18n="aboutBannerEyebrow">Xoira Labs · Multi-Disciplinary Portfolio</span>
+        <h2 id="about-banner-title" class="about-banner__title" data-i18n="aboutBannerTitle">
+          Rafa Dito Saksono · @xNotArka
+        </h2>
+        <p class="about-banner__summary" data-i18n="aboutBannerSummary">
+          Clean high-resolution mascot banner uniting software architecture, photography, and video editing in one workspace.
+        </p>
+        <div class="about-banner__meta mono-meta">
+          <span>{site.realName} ({site.handle})</span>
+          <span>Canon EOS R50 · Premiere Pro · Node.js</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="about-bio-grid">
+      <div class="about-bio-copy" data-reveal="up">
+        <p data-i18n="aboutBio1">{copy.en.aboutBio1}</p>
+        <p data-i18n="aboutBio2">{copy.en.aboutBio2}</p>
+      </div>
+
+      <aside class="about-facts" data-reveal="up" data-delay="0.1">
+        <dl class="facts-ledger">
+          <div>
+            <dt data-i18n="aboutFactName">Name / Handle</dt>
+            <dd>{site.realName} ({site.handle})</dd>
+          </div>
+          <div>
+            <dt data-i18n="aboutFactStudio">Studio</dt>
+            <dd>{site.org}</dd>
+          </div>
+          <div>
+            <dt data-i18n="aboutFactLocation">Location</dt>
+            <dd data-i18n="telemetryLocationFull">{site.location}</dd>
+          </div>
+          <div>
+            <dt data-i18n="aboutFactGear">Primary Gear</dt>
+            <dd data-i18n="aboutFactGearVal">Canon EOS R50 · Premiere Pro · Node.js</dd>
+          </div>
+          <div>
+            <dt data-i18n="aboutFactEmail">Direct Email</dt>
+            <dd><a href={`mailto:${site.email}`} class="underline-link">{site.email}</a></dd>
+          </div>
+          <div>
+            <dt data-i18n="aboutFactJoined">GitHub Member</dt>
+            <dd class="tabular" data-i18n="aboutFactJoinedVal">Since {site.githubSnapshot.joined}</dd>
+          </div>
+          <div>
+            <dt data-i18n="aboutFactStats">Portfolio Scope</dt>
+            <dd class="tabular" data-i18n="aboutFactStatsVal">2 Code · 5 Photos · 2 Video Reels</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+
+    <section class="about-timeline" aria-labelledby="timeline-title" data-reveal="up">
+      <h2 id="timeline-title" class="section-eyebrow" data-i18n="aboutTimelineTitle">Milestones (2021 to 2026)</h2>
+      <div class="timeline-list">
+        {site.timeline.map((m, idx) => (
+          <div class="timeline-row">
+            <span class="timeline-row__year mono-meta tabular">{m.year}</span>
+            <h3 class="timeline-row__title" data-i18n={`timeline.${idx}.title`}>{m.title.en}</h3>
+            <p class="timeline-row__detail" data-i18n={`timeline.${idx}.detail`}>{m.detail.en}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="about-support" aria-labelledby="support-title" data-reveal="up">
+      <h2 id="support-title" class="section-eyebrow" data-i18n="aboutSupportTitle">Support &amp; Channels</h2>
+      <div class="support-links">
+        {site.socials.map((s) => (
+          <a
+            href={s.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline"
+            data-fill
+          >
+            <span class="btn__fill" aria-hidden="true"></span>
+            <span>{s.label}</span>
+            <span class="btn__arrow" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </article>
+</Base>

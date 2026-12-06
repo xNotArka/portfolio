@@ -1,0 +1,319 @@
+---
+import { getImage, Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import VisualDesk from '../components/VisualDesk.astro';
+import { projects, site } from '../data/site';
+import { photos, videos } from '../data/media';
+import avatarImg from '../assets/xnotarka-avatar.png';
+
+const photoAssets = await Promise.all(
+  photos.map(async (p) => {
+    const optimized = await getImage({
+      src: p.image,
+      width: p.orientation === 'landscape' ? 1400 : 1000,
+      height: p.orientation === 'landscape' ? 933 : 1500,
+    });
+    return {
+      photo: p,
+      contentUrl: new URL(optimized.src, site.url).href,
+    };
+  })
+);
+
+const mediaSchema: Record<string, unknown>[] = [
+  ...photoAssets.map(({ photo: p, contentUrl }) => ({
+    '@type': 'ImageObject',
+    name: p.title.en,
+    description: p.caption.en,
+    contentUrl,
+    contentLocation: p.location.en,
+    dateCreated: p.exif.date,
+    creditText: `${site.realName} (${site.handle})`,
+    creator: { '@id': `${site.url}/#person` },
+  })),
+  ...videos.map((v) => ({
+    '@type': 'VideoObject',
+    name: v.title.en,
+    description: v.summary.en,
+    contentUrl: `${site.url}${v.src}`,
+    thumbnailUrl: `${site.url}${v.poster}`,
+    uploadDate: v.uploadDate,
+    duration: v.duration,
+    creator: { '@id': `${site.url}/#person` },
+  })),
+];
+---
+<Base extraSchema={mediaSchema}>
+  <!-- 1. HERO: Poster Typography + Asymmetric Split + Procedural GL Telemetry -->
+  <section class="section-hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <div class="hero-meta-row">
+        <span class="mono-meta">{site.realName} ({site.handle})</span>
+        <span class="mono-meta" data-i18n="telemetryOrigin">Kendal, Central Java</span>
+      </div>
+
+      <h1 id="hero-title" class="hero-title">
+        <span data-i18n="heroTitleLine1">Code &amp; visuals</span><br />
+        <span data-i18n="heroTitleLine2">built to</span>{' '}
+        <em class="hero-title__italic" data-i18n="heroTitleAccent">endure.</em>
+      </h1>
+
+      <div class="hero-split">
+        <div class="hero-copy">
+          <p class="hero-intro" data-i18n="heroIntro">
+            Rafa Dito Saksono (@xNotArka, Xoira Labs): building web applications and automation systems alongside photography, videography, and video editing from Kendal, Central Java.
+          </p>
+          <div class="hero-actions">
+            <a href="#work" class="btn btn-primary" data-fill data-magnetic="0.22" data-no-transition>
+              <span class="btn__fill" aria-hidden="true"></span>
+              <span data-i18n="heroCtaPrimary">Explore portfolio</span>
+            </a>
+            <a
+              href="/about/"
+              class="btn btn-outline"
+              data-fill
+            >
+              <span class="btn__fill" aria-hidden="true"></span>
+              <span data-i18n="heroCtaSecondary">Profile &amp; gear</span>
+              <span class="btn__arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+
+        <aside class="hero-specimen" aria-label="Live creator telemetry">
+          <div class="specimen-overlay">
+            <div class="specimen-top">
+              <span class="specimen-status">
+                <span class="state-led" aria-hidden="true"></span>
+                <span class="mono-meta" data-i18n="telemetryReady">READY · UTC+7</span>
+              </span>
+              <span class="mono-meta tabular" data-kendal-clock>UTC+7</span>
+            </div>
+
+            <div class="specimen-operator">
+              <Image
+                src={avatarImg}
+                alt="xNotArka mascot avatar"
+                width={88}
+                height={88}
+                loading="eager"
+                class="specimen-operator__img"
+              />
+              <div class="specimen-operator__meta">
+                <strong class="specimen-operator__name">{site.realName}</strong>
+                <span class="mono-meta specimen-operator__role" data-i18n="telemetryOperatorRole">
+                  Creator &amp; Engineer · Xoira Labs
+                </span>
+              </div>
+            </div>
+
+            <div class="specimen-mid">
+              <svg class="specimen-wave" viewBox="0 0 360 32" fill="none" aria-hidden="true">
+                <line x1="0" y1="16" x2="360" y2="16" stroke="rgba(239,243,240,0.12)" stroke-width="1" stroke-dasharray="3 3" />
+                <polyline
+                  points="0,20 42,20 56,8 70,25 84,14 98,16 168,16 182,5 196,26 210,12 224,16 290,16 304,9 318,22 332,16 360,16"
+                  stroke="#3FB950"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="specimen-state-line mono-meta" data-i18n="telemetryHeartbeat">CODE · PHOTOGRAPHY · VIDEO EDITING</span>
+            </div>
+
+            <div class="specimen-stats">
+              <div class="specimen-stat">
+                <span class="specimen-stat__val tabular">{String(projects.length).padStart(2, '0')}</span>
+                <span class="specimen-stat__label" data-i18n="telemetryCodeLabel">Code Systems</span>
+              </div>
+              <div class="specimen-stat">
+                <span class="specimen-stat__val tabular">{String(photos.length).padStart(2, '0')}</span>
+                <span class="specimen-stat__label" data-i18n="telemetryPhotosLabel">Photographs</span>
+              </div>
+              <div class="specimen-stat">
+                <span class="specimen-stat__val tabular">{String(videos.length).padStart(2, '0')}</span>
+                <span class="specimen-stat__label" data-i18n="telemetryReelsLabel">Video Reels</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. SELECTED WORKS: Unified Discipline Filter + Code Case Studies -->
+  <section id="work" class="section section-work" aria-labelledby="work-title">
+    <div class="section-head">
+      <div>
+        <p class="section-eyebrow" data-i18n="workEyebrow">Selected Works</p>
+        <h2 id="work-title" class="section-heading" data-split="lines" data-i18n="workHeading">
+          Engineering systems, photography &amp; video reels.
+        </h2>
+      </div>
+      <p class="section-hint" data-i18n="workHint">
+        Filter by discipline or inspect individual case studies, EXIF details, and edits.
+      </p>
+    </div>
+
+    <div class="work-filters" role="group" aria-label="Filter portfolio by discipline">
+      <button type="button" class="discipline-chip is-active" data-filter-btn="all" aria-pressed="true" data-i18n="filterAll">
+        All Works
+      </button>
+      <button type="button" class="discipline-chip" data-filter-btn="code" aria-pressed="false" data-i18n="filterCode">
+        Code
+      </button>
+      <button type="button" class="discipline-chip" data-filter-btn="photo" aria-pressed="false" data-i18n="filterPhoto">
+        Photography
+      </button>
+      <button type="button" class="discipline-chip" data-filter-btn="video" aria-pressed="false" data-i18n="filterVideo">
+        Video &amp; Editing
+      </button>
+    </div>
+
+    <div id="work-code" data-discipline-block="code">
+      <ul class="work-index" data-index>
+        {projects.map((p) => (
+          <li class="work-item" data-reveal="up">
+            <a
+              href={p.featuredUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="work-row"
+              data-cursor="Open ↗"
+              data-preview-title={p.title}
+              data-preview-sub={p.cover.diagramLabel}
+              data-preview-stack={p.stack.slice(0, 4).join(' · ')}
+              data-preview-color={p.cover.colors[1]}
+              data-preview-accent={p.cover.colors[2]}
+            >
+              <span class="work-row__num mono-meta tabular">{p.index}</span>
+              <span class="work-row__main">
+                <span class="work-row__title">{p.title}</span>
+                <span class="work-row__summary" data-i18n={`proj.${p.slug}.summary`}>{p.summary.en}</span>
+              </span>
+              <span class="work-row__disc" data-i18n={`proj.${p.slug}.discipline`}>{p.discipline.en}</span>
+              <span class="work-row__meta mono-meta">
+                <span>{p.version || p.year}</span>
+                <span class="work-row__arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="work-code__foot">
+        <a href="/work/leaves-guardian/" class="btn btn-outline" data-fill>
+          <span class="btn__fill" aria-hidden="true"></span>
+          <span data-i18n="workSignalLabLink">Open Leaves-Guardian Case Study &amp; Signal Lab</span>
+          <span class="btn__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="work-preview" aria-hidden="true">
+        <div class="work-preview__bg" data-preview-bg></div>
+        <div class="work-preview__body">
+          <span class="mono-meta" data-preview-stack></span>
+          <strong class="work-preview__title" data-preview-title></strong>
+          <span class="work-preview__sub mono-meta" data-preview-sub></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. VISUAL & MEDIA DESK: Photography EXIF Archive + Video Reels -->
+  <VisualDesk />
+
+  <!-- 4. MANIFESTO & MULTI-DISCIPLINARY DOMAINS -->
+  <section class="section section-manifesto" aria-labelledby="domains-title">
+    <p class="manifesto-text" data-manifesto data-i18n="manifestoText">
+      From engineering dependable web systems to framing moments through a lens and shaping rhythm in the edit, every piece here is built with care for detail.
+    </p>
+
+    <div class="domains-wrap">
+      <h2 id="domains-title" class="section-eyebrow" data-i18n="stackHeading">Disciplines &amp; creative domains</h2>
+      <div class="domains-grid">
+        {site.stackDomains.map((d) => (
+          <article class="domain-col" data-reveal="up">
+            <div class="domain-col__head">
+              <span class="mono-meta tabular">{d.index}</span>
+              <h3 class="domain-col__title" data-i18n={`domain.${d.index}.title`}>{d.title.en}</h3>
+            </div>
+            <p class="domain-col__desc" data-i18n={`domain.${d.index}.summary`}>{d.summary.en}</p>
+            <ul class="domain-tags">
+              {d.items.map((item) => (
+                <li class="domain-tag mono-meta">{item}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { onPage } from '../engine';
+  import { triggerSignalPulse } from '../motion/signal';
+
+  onPage(() => {
+    const btns = [...document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]')];
+    const blocks = [...document.querySelectorAll<HTMLElement>('[data-discipline-block]')];
+    const studioSection = document.querySelector<HTMLElement>('[data-studio-root]');
+    const studioLinks = [...document.querySelectorAll<HTMLAnchorElement>('a[href="#studio"]')];
+    if (!btns.length || !blocks.length) return;
+
+    let currentFilter = 'all';
+
+    const applyFilter = (target: string, pulse = false) => {
+      currentFilter = target;
+      btns.forEach((b) => {
+        const active = b.dataset.filterBtn === target;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (target !== 'all' && target !== 'video') {
+        document.querySelectorAll<HTMLVideoElement>('[data-reel-video]').forEach((v) => {
+          if (!v.paused) v.pause();
+        });
+      }
+      blocks.forEach((block) => {
+        const kind = block.dataset.disciplineBlock;
+        block.hidden = target !== 'all' && kind !== target;
+      });
+      if (studioSection) {
+        studioSection.hidden = target === 'code';
+      }
+      if (pulse) triggerSignalPulse();
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+    };
+
+    const ensureStudioVisible = () => {
+      if (currentFilter === 'code') {
+        applyFilter('all', false);
+      }
+    };
+
+    const onStudioNavClick = () => {
+      ensureStudioVisible();
+    };
+    const onHashChange = () => {
+      if (location.hash === '#studio') ensureStudioVisible();
+    };
+    if (location.hash === '#studio') ensureStudioVisible();
+
+    const onClick = (e: Event) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      applyFilter(btn.dataset.filterBtn || 'all', true);
+    };
+
+    btns.forEach((b) => b.addEventListener('click', onClick));
+    studioLinks.forEach((a) => a.addEventListener('click', onStudioNavClick));
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      btns.forEach((b) => b.removeEventListener('click', onClick));
+      studioLinks.forEach((a) => a.removeEventListener('click', onStudioNavClick));
+      window.removeEventListener('hashchange', onHashChange);
+    };
+  });
+</script>

@@ -1,0 +1,347 @@
+---
+import { Image } from 'astro:assets';
+import { copy } from '../data/site';
+import { photos, videos } from '../data/media';
+
+const lightboxData = photos.map((p) => ({
+  id: p.id,
+  index: p.index,
+  title: p.title,
+  caption: p.caption,
+  location: p.location,
+  alt: p.alt,
+  exif: p.exif,
+}));
+---
+<section id="studio" class="section section-studio" aria-labelledby="studio-title" data-studio-root>
+  <div class="section-head">
+    <div>
+      <p class="section-eyebrow" data-i18n="studioEyebrow">Visual &amp; Media Desk</p>
+      <h2 id="studio-title" class="section-heading" data-split="lines" data-i18n="studioHeading">
+        Through the lens and editing timeline.
+      </h2>
+    </div>
+    <p class="section-hint" data-i18n="studioLead">
+      {copy.en.studioLead}
+    </p>
+  </div>
+
+  <!-- Photography Block -->
+  <div id="studio-photo" class="studio-block" data-discipline-block="photo">
+    <div class="studio-block__head">
+      <h3 class="studio-block__title" data-i18n="studioPhotoTitle">Photography &amp; EXIF Archive</h3>
+      <span class="mono-meta tabular">Canon EOS R50 · RF-S 18-45mm · 05 Frames</span>
+    </div>
+
+    <div class="photo-grid" data-photo-grid={JSON.stringify(lightboxData)}>
+      {photos.map((p, idx) => (
+        <button
+          type="button"
+          class={`photo-card photo-card--${p.orientation} photo-card--slot-${idx}`}
+          data-photo-open={idx}
+          data-cursor="Inspect"
+        >
+          <Image
+            src={p.image}
+            alt={p.alt.en}
+            width={p.orientation === 'landscape' ? 1400 : 1000}
+            height={p.orientation === 'landscape' ? 933 : 1500}
+            loading={idx < 2 ? 'eager' : 'lazy'}
+            class="photo-card__img"
+          />
+          <span class="photo-card__scrim" aria-hidden="true"></span>
+          <span class="photo-card__meta">
+            <span class="photo-card__top mono-meta">
+              <span class="tabular">{p.index}</span>
+              <span>{p.exif.focalLength} · {p.exif.aperture} · ISO {p.exif.iso}</span>
+            </span>
+            <strong class="photo-card__title" data-i18n={`photo.${p.id}.title`}>{p.title.en}</strong>
+            <span class="photo-card__hint mono-meta" data-i18n="lightboxOpenHint">Inspect EXIF</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Videography & Editing Block -->
+  <div id="studio-video" class="studio-block" data-discipline-block="video">
+    <div class="studio-block__head">
+      <h3 class="studio-block__title" data-i18n="studioVideoTitle">Videography &amp; Editing Reels</h3>
+      <span class="mono-meta tabular">Adobe Premiere Pro · 50/60fps · 02 Edits</span>
+    </div>
+
+    <div class="video-grid">
+      {videos.map((v) => (
+        <article class={`video-card video-card--${v.aspect === '9/16' ? 'vertical' : 'wide'}`} data-reveal="up">
+          <div class="video-card__frame">
+            <video
+              class="video-card__player"
+              controls
+              playsinline
+              preload="metadata"
+              poster={v.poster}
+              data-reel-video
+              aria-label={v.title.en}
+            >
+              <source src={v.src} type="video/mp4" />
+            </video>
+          </div>
+          <div class="video-card__body">
+            <div class="video-card__top mono-meta">
+              <span class="tabular">{v.index}</span>
+              <span data-i18n={`video.${v.id}.category`}>{v.category.en}</span>
+            </div>
+            <h4 class="video-card__title" data-i18n={`video.${v.id}.title`}>{v.title.en}</h4>
+            <p class="video-card__summary" data-i18n={`video.${v.id}.summary`}>{v.summary.en}</p>
+            <div class="video-card__specs mono-meta">{v.specs}</div>
+            <ul class="domain-tags">
+              {v.tools.map((tool) => (
+                <li class="domain-tag mono-meta">{tool}</li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <!-- Accessible EXIF Lightbox Dialog -->
+  <div
+    class="lightbox"
+    data-lightbox
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-title"
+    hidden
+  >
+    <div class="lightbox__backdrop" data-lightbox-close></div>
+    <div class="lightbox__panel" role="document">
+      <div class="lightbox__head">
+        <span class="mono-meta tabular" data-lb-index>01 / 05</span>
+        <div class="lightbox__nav">
+          <button type="button" class="btn-outline lightbox__btn" data-lb-prev data-i18n="lightboxPrev">Previous</button>
+          <button type="button" class="btn-outline lightbox__btn" data-lb-next data-i18n="lightboxNext">Next</button>
+          <button type="button" class="btn-primary lightbox__btn" data-lightbox-close data-i18n="lightboxClose">Close preview</button>
+        </div>
+      </div>
+
+      <div class="lightbox__body">
+        <figure class="lightbox__figure">
+          <img class="lightbox__img" data-lb-img alt="" />
+        </figure>
+
+        <aside class="lightbox__info">
+          <h3 id="lightbox-title" class="lightbox__title" data-lb-title></h3>
+          <p class="lightbox__caption" data-lb-caption></p>
+
+          <dl class="facts-ledger lightbox__exif">
+            <div>
+              <dt data-i18n="exifCamera">Camera</dt>
+              <dd data-lb-camera></dd>
+            </div>
+            <div>
+              <dt data-i18n="exifLens">Lens</dt>
+              <dd data-lb-lens></dd>
+            </div>
+            <div>
+              <dt data-i18n="exifSettings">Exposure</dt>
+              <dd class="mono-meta tabular" data-lb-settings></dd>
+            </div>
+            <div>
+              <dt data-i18n="exifDate">Captured</dt>
+              <dd class="mono-meta tabular" data-lb-date></dd>
+            </div>
+            <div>
+              <dt data-i18n="exifLocation">Location</dt>
+              <dd data-lb-location></dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onPage, startScroll, stopScroll } from '../engine';
+  import { getLang } from '../motion/i18n';
+  import { triggerSignalPulse } from '../motion/signal';
+  import type { Lang } from '../data/site';
+
+  type LightboxEntry = {
+    id: string;
+    index: string;
+    title: { en: string; id: string };
+    caption: { en: string; id: string };
+    location: { en: string; id: string };
+    alt: { en: string; id: string };
+    exif: {
+      camera: string;
+      lens: string;
+      focalLength: string;
+      aperture: string;
+      shutter: string;
+      iso: number;
+      date: string;
+      software?: string;
+    };
+  };
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>('[data-studio-root]');
+    if (!root) return;
+
+    const grid = root.querySelector<HTMLElement>('[data-photo-grid]');
+    const lightbox = root.querySelector<HTMLElement>('[data-lightbox]');
+    if (lightbox && lightbox.parentElement !== document.body) {
+      document.body.appendChild(lightbox);
+    }
+    const triggers = [...root.querySelectorAll<HTMLButtonElement>('[data-photo-open]')];
+    const videos = [...root.querySelectorAll<HTMLVideoElement>('[data-reel-video]')];
+
+    let entries: LightboxEntry[] = [];
+    try {
+      entries = JSON.parse(grid?.dataset.photoGrid || '[]');
+    } catch {
+      entries = [];
+    }
+
+    let currentIdx = 0;
+    let returnFocusEl: HTMLElement | null = null;
+
+    const lbImg = lightbox?.querySelector<HTMLImageElement>('[data-lb-img]');
+    const lbIndex = lightbox?.querySelector<HTMLElement>('[data-lb-index]');
+    const lbTitle = lightbox?.querySelector<HTMLElement>('[data-lb-title]');
+    const lbCaption = lightbox?.querySelector<HTMLElement>('[data-lb-caption]');
+    const lbCamera = lightbox?.querySelector<HTMLElement>('[data-lb-camera]');
+    const lbLens = lightbox?.querySelector<HTMLElement>('[data-lb-lens]');
+    const lbSettings = lightbox?.querySelector<HTMLElement>('[data-lb-settings]');
+    const lbDate = lightbox?.querySelector<HTMLElement>('[data-lb-date]');
+    const lbLocation = lightbox?.querySelector<HTMLElement>('[data-lb-location]');
+    const prevBtn = lightbox?.querySelector<HTMLButtonElement>('[data-lb-prev]');
+    const nextBtn = lightbox?.querySelector<HTMLButtonElement>('[data-lb-next]');
+    const closeEls = [...(lightbox?.querySelectorAll<HTMLElement>('[data-lightbox-close]') || [])];
+
+    const renderLightbox = (idx: number, lang: Lang) => {
+      const entry = entries[idx];
+      const thumbImg = triggers[idx]?.querySelector<HTMLImageElement>('img');
+      if (!entry || !lightbox) return;
+      currentIdx = idx;
+      if (lbImg && thumbImg) {
+        lbImg.src = thumbImg.currentSrc || thumbImg.src;
+        lbImg.alt = entry.alt[lang];
+      }
+      if (lbIndex) lbIndex.textContent = `${entry.index} / ${String(entries.length).padStart(2, '0')}`;
+      if (lbTitle) lbTitle.textContent = entry.title[lang];
+      if (lbCaption) lbCaption.textContent = entry.caption[lang];
+      if (lbCamera) lbCamera.textContent = entry.exif.software ? `${entry.exif.camera} + ${entry.exif.software}` : entry.exif.camera;
+      if (lbLens) lbLens.textContent = entry.exif.lens;
+      if (lbSettings) lbSettings.textContent = `${entry.exif.focalLength} · ${entry.exif.aperture} · ${entry.exif.shutter} · ISO ${entry.exif.iso}`;
+      if (lbDate) lbDate.textContent = entry.exif.date;
+      if (lbLocation) lbLocation.textContent = entry.location[lang];
+    };
+
+    const openLightbox = (idx: number, opener: HTMLElement) => {
+      if (!lightbox || !entries.length) return;
+      returnFocusEl = opener;
+      renderLightbox(idx, getLang());
+      lightbox.hidden = false;
+      stopScroll();
+      triggerSignalPulse();
+      const closeBtn = lightbox.querySelector<HTMLButtonElement>('button[data-lightbox-close]');
+      closeBtn?.focus();
+    };
+
+    const closeLightbox = () => {
+      if (!lightbox || lightbox.hidden) return;
+      lightbox.hidden = true;
+      startScroll();
+      returnFocusEl?.focus();
+      returnFocusEl = null;
+    };
+
+    const stepLightbox = (delta: number) => {
+      if (!entries.length) return;
+      const next = (currentIdx + delta + entries.length) % entries.length;
+      renderLightbox(next, getLang());
+    };
+
+    const onTriggerClick = (e: Event) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      const idx = Number(btn.dataset.photoOpen || 0);
+      openLightbox(idx, btn);
+    };
+
+    const onPrev = () => stepLightbox(-1);
+    const onNext = () => stepLightbox(1);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!lightbox || lightbox.hidden) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepLightbox(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepLightbox(1);
+      } else if (e.key === 'Tab') {
+        const focusables = [...lightbox.querySelectorAll<HTMLElement>('button:not([disabled])')];
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+        if (!active || !focusables.includes(active)) {
+          e.preventDefault();
+          first.focus();
+        } else if (e.shiftKey && active === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    const onLangChange = (e: Event) => {
+      if (!lightbox || lightbox.hidden) return;
+      const custom = e as CustomEvent<{ lang?: Lang }>;
+      renderLightbox(currentIdx, custom.detail?.lang || getLang());
+    };
+
+    const onVideoPlay = (e: Event) => {
+      const active = e.currentTarget as HTMLVideoElement;
+      videos.forEach((v) => {
+        if (v !== active && !v.paused) v.pause();
+      });
+    };
+
+    triggers.forEach((btn) => btn.addEventListener('click', onTriggerClick));
+    prevBtn?.addEventListener('click', onPrev);
+    nextBtn?.addEventListener('click', onNext);
+    closeEls.forEach((el) => el.addEventListener('click', closeLightbox));
+    videos.forEach((v) => v.addEventListener('play', onVideoPlay));
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('xnotarka:langchange', onLangChange);
+
+    return () => {
+      triggers.forEach((btn) => btn.removeEventListener('click', onTriggerClick));
+      prevBtn?.removeEventListener('click', onPrev);
+      nextBtn?.removeEventListener('click', onNext);
+      closeEls.forEach((el) => el.removeEventListener('click', closeLightbox));
+      videos.forEach((v) => {
+        v.removeEventListener('play', onVideoPlay);
+        if (!v.paused) v.pause();
+      });
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('xnotarka:langchange', onLangChange);
+      if (lightbox && !lightbox.hidden) {
+        lightbox.hidden = true;
+        startScroll();
+      }
+      lightbox?.remove();
+    };
+  });
+</script>

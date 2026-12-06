@@ -1,0 +1,127 @@
+---
+import type { Project } from '../data/site';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const nodes = project.body.craft.slice(0, 4);
+const stageName = (mod: string, idx: number) => {
+  if (mod.startsWith('Stack:')) return idx === 0 ? 'Web Interface Layer' : 'Desktop & API Core';
+  const clean = mod.split('+')[0].trim();
+  const base = clean.split('/').pop() || clean;
+  return base.replace(/\.(js|ts|svg|md)$/i, '');
+};
+const stageList = nodes.map((n, i) => ({
+  idx: i,
+  name: stageName(n.module, i),
+  title: n.title.en,
+  detail: n.detail.en,
+  module: n.module,
+}));
+const initialSpec = stageList[0]
+  ? `Entry point ${stageList[0].module} -> ${stageList[0].title} verified active in pipeline topology.`
+  : '';
+---
+<figure
+  class="case-diagram"
+  aria-label={project.cover.alt.en}
+  data-case-diag={JSON.stringify(stageList)}
+>
+  <figcaption class="case-diagram__head">
+    <span class="case-diagram__status mono-meta">
+      <span class="state-led" aria-hidden="true"></span>
+      <span>INTERACTIVE SYSTEM TOPOLOGY · {project.version || project.year}</span>
+    </span>
+    <span class="mono-meta case-stack">
+      {project.stack.slice(0, 4).map((item) => (
+        <span class="stack-token">{item}</span>
+      ))}
+    </span>
+  </figcaption>
+
+  <div class="case-diagram__canvas">
+    <img
+      src={`/diagrams/${project.slug}.svg`}
+      alt={project.cover.alt.en}
+      width="880"
+      height="88"
+      loading="eager"
+      class="diag-blueprint"
+    />
+
+    <div class="diag-grid" role="group" aria-label="Inspectable subsystem nodes">
+      {stageList.map((st, idx) => (
+        <button
+          type="button"
+          class={`diag-node ${idx === 0 ? 'is-primary' : ''}`}
+          data-diag-btn={idx}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+        >
+          <span class="diag-node__top">
+            <span class="mono-meta diag-node__tag">0{idx + 1} · NODE</span>
+            <span class="diag-arrow" aria-hidden="true">
+              {idx < stageList.length - 1 ? '→' : '●'}
+            </span>
+          </span>
+          <span class="diag-node__title">{st.name}</span>
+          <code class="diag-node__module mono-meta">{st.module}</code>
+        </button>
+      ))}
+    </div>
+
+    <div class="diag-inspector" aria-live="polite" data-diag-panel>
+      <div class="diag-inspector__bar">
+        <span class="mono-meta diag-inspector__tag" data-diag-active-mod>{stageList[0]?.module}</span>
+        <span class="mono-meta" data-diag-active-title>{stageList[0]?.title}</span>
+      </div>
+      <p class="diag-inspector__detail" data-diag-active-detail>{initialSpec}</p>
+    </div>
+  </div>
+
+  <p class="case-diagram__foot mono-meta">
+    {stageList.map((st, idx) => (
+      <span class="stack-token">{idx > 0 ? ' → ' : ''}{st.name}</span>
+    ))}
+  </p>
+</figure>
+
+<script>
+  import { onPage } from '../engine';
+  import { triggerSignalPulse } from '../motion/signal';
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>('[data-case-diag]');
+    if (!root) return;
+    let stages: { idx: number; name: string; title: string; detail: string; module: string }[] = [];
+    try {
+      stages = JSON.parse(root.dataset.caseDiag || '[]');
+    } catch {
+      stages = [];
+    }
+    const btns = root.querySelectorAll<HTMLButtonElement>('[data-diag-btn]');
+    const modEl = root.querySelector<HTMLElement>('[data-diag-active-mod]');
+    const titleEl = root.querySelector<HTMLElement>('[data-diag-active-title]');
+    const detailEl = root.querySelector<HTMLElement>('[data-diag-active-detail]');
+
+    const onClick = (e: Event) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      const idx = Number(btn.dataset.diagBtn || 0);
+      const st = stages[idx];
+      if (!st) return;
+      btns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-primary', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (modEl) modEl.textContent = st.module;
+      if (titleEl) titleEl.textContent = st.title;
+      if (detailEl) detailEl.textContent = st.detail;
+      triggerSignalPulse();
+    };
+
+    btns.forEach((b) => b.addEventListener('click', onClick));
+    return () => btns.forEach((b) => b.removeEventListener('click', onClick));
+  });
+</script>

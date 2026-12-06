@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 88" fill="none" role="img" aria-label="Leaves-Guardian Telemetry Waveform">
+  <defs>
+    <pattern id="g" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M 22 0 L 0 0 0 22" stroke="#1E2A24" stroke-width="0.75"/>
+    </pattern>
+  </defs>
+  <rect width="880" height="88" rx="8" fill="#0A0F0D"/>
+  <rect width="880" height="88" rx="8" fill="url(#g)"/>
+  <text x="18" y="25" fill="#64E37E" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">BAILEYS v7 ESM · TELEMETRY TRACE</text>
+  <text x="862" y="25" text-anchor="end" fill="#C2CCC6" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11">OPEN != READY · L1/L2 + JITTER</text>
+  <line x1="18" y1="36" x2="862" y2="36" stroke="#1E2A24" stroke-width="1"/>
+  <line x1="18" y1="62" x2="862" y2="62" stroke="#1E2A24" stroke-width="1" stroke-dasharray="4 4"/>
+  <polyline points="18,62 96,62 120,44 142,74 166,54 190,62 320,62 344,41 368,75 392,50 416,62 560,62 586,44 612,73 636,53 662,62 862,62" stroke="#3FB950" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="142" cy="74" r="3" fill="#64E37E"/>
+  <circle cx="344" cy="41" r="3" fill="#64E37E"/>
+  <circle cx="586" cy="44" r="3" fill="#64E37E"/>
+  <circle cx="862" cy="62" r="3.5" fill="#3FB950"/>
+</svg>
