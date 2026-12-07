@@ -10,6 +10,7 @@
 - Email: rafadito438@gmail.com
 - Website: https://xnotarka.web.id/
 - GitHub: https://github.com/xNotArka
+- npm: https://www.npmjs.com/~rapaaadito
 
 ## Engineering Focus & Stack
 - Web & Full-Stack: Next.js, React, TypeScript, Laravel, PHP, Vite, Astro, HTML/CSS

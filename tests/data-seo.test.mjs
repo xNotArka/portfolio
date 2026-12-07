@@ -262,8 +262,12 @@ test('Google Search Console structured data, sitemap lastmod, and favicon metada
   const llms = fs.readFileSync(path.join(dist, 'llms.txt'), 'utf8');
   assert.match(llms, /Rafa Dito Saksono/);
   assert.match(llms, /https:\/\/xnotarka\.web\.id\//);
+  assert.match(llms, /https:\/\/www\.npmjs\.com\/~rapaaadito/);
   assert.match(llms, /Leaves-Guardian/);
   assert.equal(llms.includes('—'), false, 'llms.txt must not use em-dash');
+
+  assert.ok(homeHtml.includes('https://www.npmjs.com/~rapaaadito'), 'Home channels & JSON-LD must include npm profile');
+  assert.ok(aboutHtml.includes('https://www.npmjs.com/~rapaaadito'), 'About page must include npm profile');
 });
 
 

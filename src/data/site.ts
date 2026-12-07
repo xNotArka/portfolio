@@ -59,6 +59,7 @@ export const site = {
   },
   socials: [
     { label: 'GitHub', href: 'https://github.com/xNotArka', note: '@xNotArka' },
+    { label: 'npm', href: 'https://www.npmjs.com/~rapaaadito', note: '~rapaaadito' },
     {
       label: 'Leaves-Guardian Docs',
       href: 'https://leavesguardian.enginelabs.my.id/',
