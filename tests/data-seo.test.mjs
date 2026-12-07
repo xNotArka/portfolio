@@ -258,6 +258,12 @@ test('Google Search Console structured data, sitemap lastmod, and favicon metada
   assert.ok(aboutLdMatch, 'About JSON-LD script must exist');
   const aboutLd = JSON.parse(aboutLdMatch[1]);
   assert.ok(aboutLd['@graph'].some((n) => n['@type'] === 'ProfilePage'), 'About page must emit ProfilePage schema');
+
+  const llms = fs.readFileSync(path.join(dist, 'llms.txt'), 'utf8');
+  assert.match(llms, /Rafa Dito Saksono/);
+  assert.match(llms, /https:\/\/xnotarka\.web\.id\//);
+  assert.match(llms, /Leaves-Guardian/);
+  assert.equal(llms.includes('—'), false, 'llms.txt must not use em-dash');
 });
 
 

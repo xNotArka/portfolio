@@ -1,0 +1,36 @@
+# Rafa Dito Saksono (@xNotArka)
+
+> Personal multi-disciplinary portfolio of Rafa Dito Saksono (@xNotArka, Xoira Labs) based in Kendal, Central Java, Indonesia. Covers full-stack web & Node.js automation engineering, photography, videography, and video editing.
+
+## Core Identity
+- Full Name: Rafa Dito Saksono
+- Handle: @xNotArka
+- Studio / Collective: Xoira Labs
+- Location: Kendal, Central Java, Indonesia (UTC+7)
+- Email: rafadito438@gmail.com
+- Website: https://xnotarka.web.id/
+- GitHub: https://github.com/xNotArka
+
+## Engineering Focus & Stack
+- Web & Full-Stack: Next.js, React, TypeScript, Laravel, PHP, Vite, Astro, HTML/CSS
+- Systems & Automation: Node.js (ESM), Express, Prisma, Baileys v7, Rust, Tauri, SQLite
+- Flagship Open-Source Ecosystem: Leaves-Guardian (modular WhatsApp bot runtime with deterministic reconnects, L1/L2 memory safety, prioritized egress queue, SQLite auth, and interactive message builders)
+
+## Creative & Visual Media Focus
+- Photography & Color Grading: Street, portrait, travel, architectural, and coastal photography shot on Canon EOS R50 (RF-S 18-45mm) and graded in Adobe Lightroom
+- Videography & Editing: Short-form 9:16 promotional reels (60fps) and 16:9 event documentation (50fps) cut and color graded in Adobe Premiere Pro
+
+## Portfolio Pages
+- [Portfolio Home](https://xnotarka.web.id/): Overview of code projects, visual media gallery with EXIF metadata, video reels, and discipline filters
+- [About, Gear & Mascot](https://xnotarka.web.id/about/): Creator profile, timeline (2021-2026), engineering & media stack, and verified channels
+- [Leaves-Guardian Case Study](https://xnotarka.web.id/work/leaves-guardian/): Architectural deep dive into runtime subsystems and interactive Signal Lab simulator
+- [Leaves-Guardian Docs Case Study](https://xnotarka.web.id/work/leaves-guardian-docs/): Case study on the bilingual VitePress documentation portal and custom SVG diagrams
+
+## Featured Repositories & Live Sites
+- [Leaves-Guardian Website & Docs](https://leavesguardian.enginelabs.my.id/): Live documentation and portal for Leaves-Guardian
+- [Leaves-Guardian Runtime Repository](https://github.com/xNotArka/Leaves-Guardian): Modular WhatsApp bot ESM runtime source code
+- [Leaves-Guardian Docs Repository](https://github.com/xNotArka/Leaves-Guardian-libs): Bilingual VitePress documentation repository
+- [Portfolio Source Repository](https://github.com/xNotArka/portfolio): Source code for https://xnotarka.web.id/
+
+## Optional Sitemap
+- [Sitemap Index](https://xnotarka.web.id/sitemap-index.xml): Machine-readable XML sitemap of all indexable portfolio URLs
